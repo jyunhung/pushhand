@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D6B55">
+<title>PUSHHAND 報到</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Bebas+Neue&display=swap">
+<style>
+:root{
+  --ground:#F2F1EC; --surface:#FFFFFF; --surface-2:#E9E7E0; --line:#DAD7CE;
+  --ink:#161816; --ink-2:#454A44; --muted:#767B73;
+  --accent:#0D6B55; --accent-ink:#FFFFFF; --accent-soft:#DCEBE4;
+  --warn:#8F5B00; --warn-soft:#F7EBD2; --crit:#B3261E; --crit-soft:#F8E2DF; --ok:#1B6E3C;
+  --shadow:0 1px 2px rgba(22,24,22,.06),0 10px 30px -18px rgba(22,24,22,.35);
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#111312; --surface:#1A1D1B; --surface-2:#242826; --line:#313632;
+    --ink:#ECEDE8; --ink-2:#C2C7BF; --muted:#8C9289;
+    --accent:#3FB592; --accent-ink:#06140F; --accent-soft:#16352C;
+    --warn:#E2AE48; --warn-soft:#352914; --crit:#EF8A80; --crit-soft:#3A1F1C; --ok:#62C48A;
+    --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 30px -18px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#111312; --surface:#1A1D1B; --surface-2:#242826; --line:#313632;
+  --ink:#ECEDE8; --ink-2:#C2C7BF; --muted:#8C9289;
+  --accent:#3FB592; --accent-ink:#06140F; --accent-soft:#16352C;
+  --warn:#E2AE48; --warn-soft:#352914; --crit:#EF8A80; --crit-soft:#3A1F1C; --ok:#62C48A;
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 30px -18px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:16px;line-height:1.5;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+/* ---- top bar ---- */
+header{position:sticky;top:0;z-index:20;background:var(--ground);padding:calc(12px + env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand b{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:28px;letter-spacing:.04em;line-height:1}
+.brand span{color:var(--muted);font-size:13px;white-space:nowrap}
+.count{font-size:13px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.count strong{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:19px;letter-spacing:.03em;color:var(--accent);margin-right:2px;vertical-align:-1px}
+.classbar{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.classbar::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 14px;font-size:14px;font-weight:500;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.classhint{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+.chip .today{display:inline-block;font-size:10.5px;font-weight:700;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--accent-soft);color:var(--accent);vertical-align:1px}
+.chip[aria-pressed="true"] .today{background:rgba(255,255,255,.22);color:inherit}
+.group{font-size:13px;font-weight:700;color:var(--ink-2);margin:4px 2px 0;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.group small{font-weight:400;color:var(--muted);font-size:12px}
+.more{border:1.5px dashed var(--line);background:transparent;border-radius:var(--r);height:52px;font-size:15px;font-weight:500;color:var(--ink-2);margin-top:4px}
+.freq{color:var(--accent);font-weight:500}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 6px}
+.sum div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sum b{display:block;font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:30px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.sum span{font-size:12.5px;color:var(--muted)}
+.sum .warnbox b{color:var(--warn)}
+.bycls{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:4px}
+.bycls div{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;border-top:1px solid var(--line);font-size:14.5px}
+.bycls div:first-child{border-top:0}
+.bycls small{color:var(--muted);font-size:13px;text-align:right}
+.tag.bk{border-style:solid;border-color:var(--accent);color:var(--accent)}
+.chip small{font-weight:400;opacity:.75;margin-right:4px}
+.classrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 2px 0}
+.classrow .classhint{margin:0;min-width:0}
+.morecls{flex:none;border:0;background:none;color:var(--accent);font-size:13px;font-weight:700;padding:2px 0;white-space:nowrap}
+.go.new{background:var(--warn-soft);color:var(--warn)}
+.classhint.need{color:var(--crit);font-weight:700}
+
+/* ---- search ---- */
+.search{position:relative;margin:14px 0 10px}
+.search input{width:100%;height:56px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--surface);
+  padding:0 48px 0 18px;font-size:18px;box-shadow:var(--shadow)}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{outline:none;border-color:var(--accent)}
+.clear{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:22px;display:none}
+.search.has .clear{display:block}
+
+/* ---- member rows ---- */
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r);padding:12px 12px 12px 16px;box-shadow:var(--shadow)}
+.row.done{background:var(--accent-soft);border-color:transparent}
+.who{min-width:0}
+.name{font-size:19px;font-weight:700;line-height:1.3;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.meta{font-size:13px;color:var(--muted);margin-top:2px}
+.meta i{font-style:normal;margin:0 5px;opacity:.5}
+.state{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
+.left{display:flex;align-items:baseline;gap:4px}
+.left b{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:30px;line-height:.9;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.left small{font-size:12.5px;color:var(--ink-2)}
+.pill{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;line-height:1.6;white-space:nowrap}
+.pill.ok{background:var(--accent-soft);color:var(--accent)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.crit{background:var(--crit-soft);color:var(--crit)}
+.pill.mute{background:var(--surface-2);color:var(--muted)}
+.tag{font-size:11.5px;font-weight:500;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:0 6px}
+.go{min-width:92px;height:64px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:18px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:transform .08s}
+.go:active{transform:scale(.96)}
+.go small{font-size:11px;font-weight:500;opacity:.8}
+.go.again{background:var(--surface-2);color:var(--ink-2)}
+.go[disabled]{opacity:.5}
+.empty{text-align:center;color:var(--muted);padding:36px 12px;font-size:15px}
+.empty button{margin-top:12px}
+
+/* ---- sections ---- */
+.h{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin:26px 2px 10px;display:flex;justify-content:space-between;align-items:center}
+.log{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.log div{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line);font-size:15px}
+.log div:first-child{border-top:0}
+.log time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.log em{font-style:normal;color:var(--muted);font-size:13px;margin-left:6px}
+.link{border:0;background:none;color:var(--crit);font-size:13.5px;font-weight:500;padding:6px 4px}
+
+/* ---- bottom nav ---- */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{border:0;background:none;height:62px;font-size:13px;font-weight:500;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:22px;height:22px}
+nav button[aria-current="page"]{color:var(--accent)}
+
+/* ---- forms ---- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.f label{font-size:13px;font-weight:700;color:var(--ink-2)}
+.f input,.f select{height:50px;border-radius:10px;border:1.5px solid var(--line);background:var(--ground);padding:0 14px;font-size:17px;width:100%;min-width:0}
+.f input[type=date]{padding:0 10px;font-size:16px}
+.f input:focus,.f select:focus{outline:none;border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.grid2>*{min-width:0}
+.plans{display:flex;gap:8px;flex-wrap:wrap}
+.btn{height:54px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:700;padding:0 22px;width:100%}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn.warn{background:var(--warn-soft);color:var(--warn)}
+.picked{background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.hint{font-size:13px;color:var(--muted);margin:-6px 0 14px}
+
+/* ---- sheet / toast ---- */
+.scrim{position:fixed;inset:0;background:rgba(10,12,11,.45);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.scrim.on{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:10px;animation:up .18s ease-out}
+.sheet h3{margin:0;font-size:20px}
+.sheet p{margin:0 0 6px;color:var(--ink-2);font-size:15px}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;min-width:280px;max-width:calc(100% - 32px);
+  background:var(--ink);color:var(--ground);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);display:none;font-size:16px}
+.toast.on{display:block;animation:up .18s ease-out}
+.toast.warn{background:var(--warn);color:#fff}
+.toast b{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:24px;vertical-align:-2px;margin:0 2px}
+.toast .t2{font-size:13.5px;opacity:.9;margin-top:2px}
+
+/* ---- pin ---- */
+.pin{max-width:360px;margin:12vh auto 0;text-align:center}
+.pin b{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:44px;letter-spacing:.04em}
+.pin input{height:64px;text-align:center;font-size:28px;letter-spacing:.5em;width:100%;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);margin:18px 0 12px}
+.err{color:var(--crit);font-size:14px;min-height:22px}
+.demo{background:var(--warn-soft);color:var(--warn);font-size:12.5px;text-align:center;padding:6px 12px;font-weight:500}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>預覽模式：以下是範例資料，部署到 Google 試算表後會讀真實會員</div>
+
+<!-- PIN -->
+<section id="pinView" class="wrap" hidden>
+  <div class="pin">
+    <b>PUSHHAND</b>
+    <div style="color:var(--muted)">櫃台報到</div>
+    <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" aria-label="報到頁 PIN">
+    <div class="err" id="pinErr"></div>
+    <button class="btn" id="pinBtn">進入</button>
+  </div>
+</section>
+
+<div id="app" hidden>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><b>PUSHHAND</b><span id="dateLbl"></span></div>
+      <div class="count"><strong id="countN">0</strong>今日報到</div>
+    </div>
+    <div class="classbar" id="classbar" role="group" aria-label="選擇課堂"></div>
+    <div class="classrow" id="classrow"><div class="classhint" id="classhint">先點上方選擇「現在這堂課」，再點學生報到</div><button class="morecls" id="moreCls" hidden></button></div>
+  </div>
+</header>
+
+<!-- 報到 -->
+<main class="wrap" id="tab-in">
+  <div class="search" id="searchBox">
+    <input id="q" type="search" autocomplete="off" placeholder="搜尋姓名、編號或手機末四碼" aria-label="搜尋會員">
+    <button class="clear" id="clearQ" aria-label="清除">×</button>
+  </div>
+  <div class="list" id="results"></div>
+</main>
+
+<!-- 今日 -->
+<main class="wrap" id="tab-today" hidden>
+  <div class="h"><span>今日總結</span><span id="sumDate"></span></div>
+  <div class="sum" id="daySum"></div>
+  <div class="bycls" id="dayByCls"></div>
+  <p class="hint" style="margin-top:8px">下課前對一下：這堂報到人數跟教室裡的人數一樣就對了。晚上 10 點半會把今日報告寄給管理員。</p>
+  <div class="h"><span>今日報到紀錄</span><span id="todayN"></span></div>
+  <div class="log" id="todayLog"></div>
+  <p class="hint" style="margin-top:12px">按錯了可以撤銷，只限今天的紀錄。</p>
+</main>
+
+<!-- 新增 -->
+<main class="wrap" id="tab-add" hidden>
+  <div class="h"><span>賣課卡／續卡</span></div>
+  <div class="card">
+    <div class="f"><label for="cardWho">會員</label>
+      <div class="picked" id="cardPicked" hidden><span id="cardPickedName"></span><button class="link" id="cardRepick" style="color:var(--accent)">換人</button></div>
+      <input id="cardWho" type="search" placeholder="搜尋姓名或編號" autocomplete="off">
+      <div class="list" id="cardWhoList" style="margin-top:6px"></div>
+    </div>
+    <div class="f"><label>方案</label><div class="plans" id="plans"></div></div>
+    <div class="grid2">
+      <div class="f"><label for="cLessons">堂數</label><input id="cLessons" type="number" inputmode="numeric" min="1"></div>
+      <div class="f"><label for="cPrice">售價（選填）</label><input id="cPrice" type="number" inputmode="numeric" min="0"></div>
+    </div>
+    <div class="grid2">
+      <div class="f"><label for="cStart">開始日</label><input id="cStart" type="date"></div>
+      <div class="f"><label for="cExp">到期日</label><input id="cExp" type="date"></div>
+    </div>
+    <button class="btn" id="cardSave">新增課卡</button>
+  </div>
+
+  <div class="h"><span>新會員</span></div>
+  <div class="card">
+    <div class="grid2">
+      <div class="f"><label for="mName">學生姓名</label><input id="mName" autocomplete="off"></div>
+      <div class="f"><label for="mParent">家長姓名（選填）</label><input id="mParent" autocomplete="off"></div>
+    </div>
+    <div class="f"><label for="mPhone">手機</label><input id="mPhone" type="tel" inputmode="numeric" placeholder="09xxxxxxxx"></div>
+    <p class="hint">手機末四碼是家長綁定 LINE 時要用的，請一定要填。</p>
+    <div class="f"><label for="mEmail">Email（選填）</label><input id="mEmail" type="email" inputmode="email"></div>
+    <button class="btn" id="memSave">新增會員</button>
+  </div>
+  <div style="height:24px"></div>
+</main>
+
+<nav aria-label="功能">
+  <div class="wrap">
+    <button data-tab="in" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>報到</button>
+    <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>今日</button>
+    <button data-tab="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>課卡／會員</button>
+  </div>
+</nav>
+</div>
+
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ================= 資料層：正式環境呼叫 Apps Script API，?demo=1 時用範例資料 ================= */
+// 後端：Google Apps Script（資料存在 PUSHHAND_會員系統_v2 試算表）
+var API_URL = 'https://script.google.com/macros/s/AKfycbwVpr0YgtUJwfkT8_X5_IubvjKjAmSB4xH7uTwZTpLWYaF1PZ5iwfBMOHDJsCxcmuyQXw/exec';
+var DEMO = /[?&]demo=1/.test(location.search);   // 網址加 ?demo=1 用範例資料預覽
+var store = { get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+              set: function(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (DEMO) return Promise.resolve(demoApi[fn].apply(null, args));
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                          body: JSON.stringify({ fn: fn, args: args }) })
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if (!j.ok) throw new Error(j.error || '連線失敗'); return j.result; });
+}
+
+var demoApi = (function(){
+  var t = new Date(); function d(n){ var x=new Date(t); x.setDate(x.getDate()+n); return x.getFullYear()+'/'+String(x.getMonth()+1).padStart(2,'0')+'/'+String(x.getDate()).padStart(2,'0'); }
+  var M = [
+    {id:'3',name:'鄭芯宜',parent:'鄭媽媽',p4:'2890',line:true,card:{no:'C0083',type:'30堂',left:12,total:30,exp:d(64),daysLeft:64,status:'使用中'},last:'11/18',today:[]},
+    {id:'18',name:'艾紀瑩',parent:'',p4:'5512',line:false,card:{no:'C0084',type:'10堂',left:2,total:10,exp:d(20),daysLeft:20,status:'使用中'},last:'11/15',today:[]},
+    {id:'168',name:'吳睿亞',parent:'吳爸爸',p4:'0912',line:true,card:{no:'C0085',type:'10堂',left:5,total:10,exp:d(6),daysLeft:6,status:'使用中'},last:'11/13',today:[]},
+    {id:'6',name:'鄭羽彤',parent:'鄭媽媽',p4:'2178',line:true,card:{no:'C0086',type:'30堂',left:21,total:30,exp:d(150),daysLeft:150,status:'使用中'},last:'11/19',today:['K-pop']},
+    {id:'7',name:'鄭名凱',parent:'鄭媽媽',p4:'2178',line:true,card:null,latest:{no:'C0070',type:'30堂',left:0,total:30,exp:d(-12),daysLeft:-12,status:'已用完'},last:'11/06',today:[]},
+    {id:'81',name:'楊心妤',parent:'',p4:'',line:false,card:null,latest:{no:'C0034',type:'10堂',left:5,total:10,exp:d(-40),daysLeft:-40,status:'已到期'},last:'10/02',today:[]},
+    {id:'219',name:'古筑云',parent:'古媽媽',p4:'3371',line:true,card:{no:'C0087',type:'30堂',left:18,total:30,exp:d(90),daysLeft:90,status:'使用中'},last:'11/17',today:[]},
+    {id:'9',name:'劉佩錡',parent:'',p4:'6322',line:false,card:{no:'C0088',type:'10堂',left:1,total:10,exp:d(33),daysLeft:33,status:'使用中'},last:'11/14',today:[]}
+  ];
+  var log=[{no:'R01790',mid:'6',name:'鄭羽彤',course:'K-pop',cardNo:'C0086',ts:'18:52'}], seq=1791, cseq=89, mseq=265;
+  function now(){ var x=new Date(); return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0'); }
+  return {
+    apiInit:function(){ return {studio:'PUSHHAND 舞蹈教室',members:JSON.parse(JSON.stringify(M)),courses:['兒童MV','兒童hiphop','兒童Jazz','兒童街舞','兒童霹靂舞','兒童律動',"Girl's hiphop",'成人街舞','熱門MV','基礎舞感'],
+      plans:[{name:'4堂',lessons:4,days:60},{name:'10堂',lessons:10,days:120},{name:'30堂',lessons:30,days:240}],lowLeft:2,todayList:log.slice(),date:d(0),
+      report:{ sales:[], sold:1, revenue:3200, newMembers:[] }, rosterSessions:8, suggest:'THU-1900', dateKey:d(0).replace(/\//g,'-'),
+      classes:[{id:'THU-1900',name:'K-pop',weekday:'四',time:'19:00',teacher:'阿閃老師',today:true},{id:'THU-1930',name:'Breaking',weekday:'四',time:'19:30',teacher:'阿諾老師',today:true},
+               {id:'THU-2000',name:'Freestyle',weekday:'四',time:'20:00',teacher:'小杜老師',today:true},{id:'TUE-1900',name:'Locking',weekday:'二',time:'19:00',teacher:'皮蛋老師',today:false},
+               {id:'SUN-1400',name:'兒童Popping',weekday:'日',time:'14:00',teacher:'皮蛋老師',today:false},{id:'SUN-1500',name:'Popping',weekday:'日',time:'15:00',teacher:'濬嚴老師',today:false}],
+      bookings:{'THU-1900':[{bid:'B261120-0012',name:'艾紀瑩',phone:'0912345512',mids:['18'],status:'已預約'},{bid:'B261120-0013',name:'蔡昀庭',phone:'0931193633',mids:[],status:'已預約'},{bid:'B261120-0014',name:'古筑云',phone:'0911223371',mids:['219'],status:'已預約'}]},
+      rosters:{'K-pop':[['6',8],['18',7],['3',6],['219',4],['81',2]],'Breaking':[['168',8],['7',7],['9',5]],'Locking':[['3',6]]}}; },
+    apiCheckIn:function(pin,mid,course,teacher,allow,staff,bid){ var m=M.filter(function(x){return x.id===mid;})[0];
+      if(!m.card && !allow) return {needCard:true};
+      var no='R0'+(seq++); if(m.card){ m.card.left--; } m.today.push(course);
+      log.unshift({no:no,mid:mid,name:m.name,course:course,cardNo:m.card?m.card.no:'',ts:now()});
+      return {ok:true,no:no,name:m.name,cardNo:m.card?m.card.no:'',left:m.card?m.card.left:null,exp:m.card?m.card.exp:''}; },
+    apiUndo:function(pin,no){ var e=log.filter(function(x){return x.no===no;})[0]; log=log.filter(function(x){return x.no!==no;});
+      var m=M.filter(function(x){return x.id===e.mid;})[0]; if(m.card&&e.cardNo) m.card.left++; m.today.splice(m.today.indexOf(e.course),1); return {ok:true}; },
+    apiAddCard:function(pin,mid,type,lessons,start,exp){ var m=M.filter(function(x){return x.id===mid;})[0];
+      m.card={no:'C00'+(cseq++),type:type,left:Number(lessons),total:Number(lessons),exp:exp.replace(/-/g,'/'),daysLeft:120,status:'使用中'}; return {ok:true,no:m.card.no}; },
+    apiAddMember:function(pin,name,parent,phone){ var id=String(mseq++); M.push({id:id,name:name,parent:parent,p4:String(phone).slice(-4),line:false,card:null,latest:null,last:'',today:[]}); return {ok:true,id:id}; }
+  };
+})();
+
+/* ================= 狀態 ================= */
+var S = { pin: store.get('ph_pin') || '', data: null, classId: '', course: '', tab: 'in', cardFor: null, newBid: '' };
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+/* ================= 啟動 ================= */
+function boot(){
+  if (DEMO) { $('demo').hidden = false; S.pin = 'demo'; }
+  if (!S.pin) return showPin();
+  load();
+}
+function showPin(msg){ $('app').hidden = true; $('pinView').hidden = false; $('pinErr').textContent = msg || ''; setTimeout(function(){ $('pinInput').focus(); }, 50); }
+$('pinBtn').onclick = function(){ S.pin = $('pinInput').value.trim(); load(); };
+$('pinInput').onkeydown = function(e){ if (e.key === 'Enter') $('pinBtn').click(); };
+
+function load(){
+  call('apiInit', S.pin).then(function(d){
+    store.set('ph_pin', S.pin);
+    S.data = d; $('pinView').hidden = true; $('app').hidden = false;
+    $('dateLbl').textContent = d.date;
+    var saved = {}; try { saved = JSON.parse(store.get('ph_class') || '{}'); } catch (e) {}
+    var id = S.classId || (saved.date === d.dateKey ? saved.id : '') || d.suggest || '';
+    setClass(d.classes.some(function(c){ return c.id === id; }) ? id : '');
+    renderClasses(); renderResults(); renderToday(); renderPlans();
+  }).catch(function(e){ S.pin=''; store.set('ph_pin',''); showPin(e && e.message ? e.message.replace(/^Error:\s*/,'') : '無法連線，請稍後再試'); });
+}
+
+/* ================= 課堂選擇 ================= */
+function curClass(){ return S.data && S.data.classes.filter(function(c){ return c.id === S.classId; })[0]; }
+function setClass(id){
+  S.classId = id; var c = curClass(); S.course = c ? c.name : '';
+  store.set('ph_class', JSON.stringify({ id: id, date: S.data.dateKey }));
+}
+function renderClasses(){
+  // 平常只顯示今天的課；補課或上別天的課，再按「其他課堂」展開全部
+  var all = S.data.classes, todays = all.filter(function(c){ return c.today; });
+  var c = curClass();
+  var showAll = S.showAllClasses || !todays.length || (c && !c.today);
+  var list = showAll ? all : todays;
+  $('classbar').innerHTML = list.map(function(c){
+    var when = c.time ? '<small>'+(c.today ? '' : '週'+esc(c.weekday)+' ')+esc(c.time)+'</small>' : '';
+    return '<button class="chip" aria-pressed="'+(c.id===S.classId)+'" data-c="'+esc(c.id)+'">'+when+esc(c.name)+'</button>'; }).join('');
+  var mb = $('moreCls');
+  mb.hidden = !(todays.length && all.length > todays.length);
+  mb.textContent = showAll ? '只看今天' : '其他課堂（補課）›';
+  $('classhint').textContent = c ? '現在這堂：' + (c.time ? c.time + ' ' : '') + c.name + (c.teacher ? '（' + c.teacher + '）' : '') + (c.today ? '' : '　·　這不是今天的課') + '　·　點學生右邊的「報到」'
+                                 : (todays.length ? '先點上方今天的課，再點學生報到' : '今天沒有排課，下面是全部課程。先選課，再點學生報到');
+  $('classhint').className = 'classhint';
+  var on = $('classbar').querySelector('[aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+$('moreCls').onclick = function(){
+  S.showAllClasses = !S.showAllClasses;
+  if (!S.showAllClasses) { var c = curClass(); if (c && !c.today) { setClass(S.data.suggest || ''); renderResults(); } }
+  renderClasses();
+};
+$('classbar').onclick = function(e){
+  var b = e.target.closest('.chip'); if (!b) return;
+
+  setClass(b.getAttribute('data-c')); S.showOthers = false;
+  renderClasses(); renderResults();
+};
+
+/* ================= 搜尋與名單 ================= */
+function match(m, q){
+  if (!q) return true;
+  q = q.toLowerCase();
+  return m.name.toLowerCase().indexOf(q) >= 0 || m.id.toLowerCase() === q || (m.parent||'').indexOf(q) >= 0 ||
+         (q.length === 4 && /^\d{4}$/.test(q) && m.p4 === q) || (m.id.toLowerCase().indexOf(q) === 0 && /\d/.test(q));
+}
+function cardState(m){
+  var c = m.card, low = S.data.lowLeft;
+  if (!c) { var l = m.latest; return { cls:'crit', label: l ? (l.status==='已用完'?'堂數用完':'課卡已到期') : '沒有課卡', left:null }; }
+  if (c.left <= low) return { cls:'warn', label:'剩 '+c.left+' 堂，提醒續卡', left:c.left };
+  if (c.daysLeft !== null && c.daysLeft <= 14) return { cls:'warn', label: c.daysLeft+' 天後到期', left:c.left };
+  return { cls:'ok', label: c.exp ? c.exp.slice(5)+' 到期' : '有效', left:c.left };
+}
+function rowHtml(m, f, n, bid){
+  var st = cardState(m), done = S.course && m.today.indexOf(S.course) >= 0;
+  var left = st.left === null ? '<span class="pill crit">'+st.label+'</span>'
+           : '<span class="left"><b>'+st.left+'</b><small>堂</small></span><span class="pill '+st.cls+'">'+st.label+'</span>';
+  return '<div class="row'+(done?' done':'')+'">' +
+    '<div class="who"><div class="name">'+esc(m.name)+(bid?'<span class="tag bk">今天有預約</span>':'')+(m.line?'':'<span class="tag">未綁 LINE</span>')+'</div>' +
+    '<div class="meta">#'+esc(m.id)+(m.p4?'<i>·</i>末四碼 '+esc(m.p4):'')+(m.parent?'<i>·</i>'+esc(m.parent):'')+(f?'<i>·</i><span class="freq">最近 '+n+' 堂來 '+f+' 次</span>':(m.last?'<i>·</i>上次 '+esc(m.last):''))+'</div>' +
+    '<div class="state">'+left+'</div></div>' +
+    '<button class="go'+(done?' again':'')+'" data-id="'+esc(m.id)+'"'+(bid?' data-bid="'+esc(bid)+'"':'')+'>'+(done?'✓<small>已報到</small>':'報到')+'</button></div>';
+}
+/* 預約了但還不是會員（體驗、第一次來）：建檔後就能報到 */
+function guestHtml(b){
+  var p4 = b.phone ? b.phone.slice(-4) : '';
+  return '<div class="row"><div class="who"><div class="name">'+esc(b.name)+'<span class="tag bk">今天有預約</span></div>' +
+    '<div class="meta">非會員'+(p4?'<i>·</i>電話末四碼 '+esc(p4):'')+'</div>' +
+    '<div class="state"><span class="pill warn">第一次來？先建檔</span></div></div>' +
+    '<button class="go new" data-guest="'+esc(b.bid)+'">建檔<small>再報到</small></button></div>';
+}
+function renderResults(){
+  var q = $('q').value.trim();
+  $('searchBox').classList.toggle('has', !!q);
+  if (!q && S.course) return renderRoster();
+  var list = S.data.members.filter(function(m){ return match(m, q); });
+  if (!q) {   // 還沒選課堂：列出所有有效課卡的人
+    list = list.filter(function(m){ return m.card || m.today.length; })
+      .sort(function(a,b){ return (b.today.length - a.today.length) || String(b.last).localeCompare(String(a.last)); });
+  }
+  $('results').innerHTML = list.slice(0, 60).map(function(m){ return rowHtml(m); }).join('') ||
+    '<div class="empty">找不到「'+esc(q)+'」<br><button class="btn ghost" style="width:auto" onclick="goNewMember()">新增這位會員</button></div>';
+}
+
+/* 選了課堂、沒有搜尋：先列這堂的學生（從上課紀錄自動算），其他人收在下面 */
+function renderRoster(){
+  var c = S.course, n = S.data.rosterSessions || 8;
+  var roster = (S.data.rosters && S.data.rosters[c]) || [];
+  var freq = {}; roster.forEach(function(r){ freq[r[0]] = r[1]; });
+
+  // 1. 今天有預約的人（預約系統）：對得到會員就顯示會員，對不到就是要建檔的新朋友
+  var booked = (S.data.bookings && S.data.bookings[S.classId]) || [];
+  var bkMember = {}, guests = [];
+  booked.forEach(function(b){
+    var hit = b.mids.map(byId).filter(Boolean);
+    var m = hit.filter(function(x){ return x.name === b.name; })[0] || (hit.length === 1 ? hit[0] : null);
+    if (m) bkMember[m.id] = b.bid; else if (b.status !== '已報到') guests.push(b);
+  });
+  var bkList = S.data.members.filter(function(m){ return bkMember[m.id]; })
+    .sort(function(a,b){ return (a.today.indexOf(c) >= 0) - (b.today.indexOf(c) >= 0) || a.name.localeCompare(b.name); });
+
+  var mine = S.data.members.filter(function(m){ return !bkMember[m.id] && (freq[m.id] || m.today.indexOf(c) >= 0); })
+    .sort(function(a,b){
+      var ad = a.today.indexOf(c) >= 0, bd = b.today.indexOf(c) >= 0;
+      return (ad - bd) || ((freq[b.id]||0) - (freq[a.id]||0)) || a.name.localeCompare(b.name);
+    });
+  var ids = {}; mine.concat(bkList).forEach(function(m){ ids[m.id] = 1; });
+  var others = S.data.members.filter(function(m){ return !ids[m.id] && m.card; })
+    .sort(function(a,b){ return String(b.last).localeCompare(String(a.last)); });
+  var all = bkList.concat(mine);
+  var done = all.filter(function(m){ return m.today.indexOf(c) >= 0; }).length;
+  var h = '';
+  if (bkList.length || guests.length) {
+    h += '<div class="group"><span>今天有預約</span><small>已報到 '+bkList.filter(function(m){ return m.today.indexOf(c) >= 0; }).length+'／'+(bkList.length+guests.length)+'　·　預約系統</small></div>';
+    h += guests.map(guestHtml).join('') + bkList.map(function(m){ return rowHtml(m, freq[m.id], n, bkMember[m.id]); }).join('');
+  }
+  h += '<div class="group"'+(h?' style="margin-top:14px"':'')+'><span>'+esc(c)+' 常來的學生</span><small>'+(h?'':'已報到 '+done+'／'+all.length+'　·　')+'最近 '+n+' 堂有來過的人</small></div>';
+  h += mine.length ? mine.map(function(m){ return rowHtml(m, freq[m.id], n); }).join('')
+       : '<div class="empty">'+(h.indexOf('今天有預約')>=0?'沒有其他常來的學生。':'這堂課最近還沒有報到紀錄。<br>用上面搜尋找學生，報到一次之後就會自動出現在這裡。')+'</div>';
+  if (others.length) {
+    h += S.showOthers
+      ? '<div class="group" style="margin-top:14px"><span>其他有課卡的學生</span><small>補課、試上、換班</small></div>' + others.slice(0,60).map(function(m){ return rowHtml(m); }).join('')
+      : '<button class="more" onclick="S.showOthers=true;renderResults()">其他有課卡的學生（'+others.length+' 位）</button>';
+  }
+  $('results').innerHTML = h;
+}
+$('q').oninput = renderResults;
+$('clearQ').onclick = function(){ $('q').value=''; renderResults(); $('q').focus(); };
+
+/* ================= 報到 ================= */
+$('results').onclick = function(e){
+  var b = e.target.closest('.go'); if (!b) return;
+  var gid = b.getAttribute('data-guest');
+  if (gid) {
+    var g = ((S.data.bookings && S.data.bookings[S.classId]) || []).filter(function(x){ return x.bid === gid; })[0];
+    return goNewMember(g.name, g.phone, g.bid);
+  }
+  var m = byId(b.getAttribute('data-id')), bid = b.getAttribute('data-bid') || '';
+  if (!S.course) { $('classhint').textContent = '↑ 請先選這是哪一堂課'; $('classhint').className='classhint need'; $('classbar').scrollIntoView({behavior:'smooth'}); return; }
+  if (m.today.indexOf(S.course) >= 0) {
+    return sheet('<h3>'+esc(m.name)+' 今天已經報到過「'+esc(S.course)+'」</h3><p>確定要再報到一次？（會再扣一堂）</p>' +
+      '<button class="btn warn" data-act="force">再報到一次</button><button class="btn ghost" data-act="close">取消，是按錯了</button>',
+      { force: function(){ doCheckIn(m, false, null, bid); } });
+  }
+  doCheckIn(m, false, b, bid);
+};
+function doCheckIn(m, allowNoCard, btn, bid){
+  if (btn) btn.disabled = true;
+  closeSheet();
+  var cls = curClass() || {};
+  call('apiCheckIn', S.pin, m.id, S.course, cls.teacher || '', allowNoCard, store.get('ph_staff') || '', bid || '').then(function(r){
+    if (r.needCard) return noCardSheet(m, bid);
+    m.today.push(S.course);
+    if (bid) ((S.data.bookings && S.data.bookings[S.classId]) || []).forEach(function(x){
+      if (x.bid === bid) { x.status = '已報到'; if (x.mids.indexOf(m.id) < 0) x.mids.push(m.id); }
+    });
+    var ro = (S.data.rosters[S.course] = S.data.rosters[S.course] || []);
+    if (!ro.some(function(x){ return x[0] === m.id; })) ro.push([m.id, 1]);
+    if (m.card && r.left !== null) m.card.left = r.left;
+    S.data.todayList.unshift({ no:r.no, mid:m.id, name:m.name, course:S.course, cardNo:r.cardNo, ts:hhmm() });
+    renderResults(); renderToday();
+    if (r.left === null) toast('✓ '+esc(m.name)+' 已報到', '沒有有效課卡，這堂沒有扣堂', true);
+    else if (r.left <= S.data.lowLeft) toast('✓ '+esc(m.name)+' 剩<b>'+r.left+'</b>堂', '請當面提醒家長續卡', true);
+    else toast('✓ '+esc(m.name)+' 已報到，剩<b>'+r.left+'</b>堂', r.exp ? r.exp + ' 到期' : '');
+  }).catch(err).then(function(){ if (btn) btn.disabled = false; });
+}
+function noCardSheet(m, bid){
+  var l = m.latest;
+  sheet('<h3>'+esc(m.name)+' 目前沒有可用的課卡</h3><p>'+(l ? '上一張 '+esc(l.type)+'：'+(l.status==='已用完'?'堂數已用完':esc(l.exp)+' 已到期') : '還沒買過課卡')+'</p>' +
+    '<button class="btn" data-act="sell">賣課卡／續卡</button>' +
+    '<button class="btn ghost" data-act="anyway">先讓他上課（這堂不扣堂，之後補）</button>' +
+    '<button class="btn ghost" data-act="close">取消</button>',
+    { sell: function(){ closeSheet(); S.pendingBid = bid || ''; openCardFor(m); }, anyway: function(){ doCheckIn(m, true, null, bid); } });
+}
+
+/* ================= 今日 ================= */
+function renderSummary(){
+  var L = S.data.todayList, rep = S.data.report || { sold:0, revenue:0, newMembers:[] };
+  var ids = {}, by = {}, nocard = 0;
+  L.forEach(function(x){ ids[x.mid] = 1; if (!x.cardNo) nocard++; by[x.course] = (by[x.course] || 0) + 1; });
+  var booked = 0, arrived = 0, bkBy = {};
+  (S.data.classes || []).forEach(function(c){
+    ((S.data.bookings || {})[c.id] || []).forEach(function(b){
+      booked++; var g = (bkBy[c.name] = bkBy[c.name] || [0,0]); g[0]++;
+      if (b.status === '已報到') { arrived++; g[1]++; }
+    });
+  });
+  var money = 'NT$' + String(rep.revenue || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  var tile = function(v, l, w){ return '<div'+(w?' class="warnbox"':'')+'><b>'+v+'</b><span>'+l+'</span></div>'; };
+  $('sumDate').textContent = '到現在為止';
+  $('daySum').innerHTML = tile(L.length, '上課人次') + tile(Object.keys(ids).length, '上課學員') +
+    tile(booked ? arrived + '/' + booked : '－', '預約實到') + tile(rep.sold, '賣卡 ' + money) +
+    tile(rep.newMembers.length, '新會員') + tile(nocard, '未扣堂', nocard > 0);
+  var names = {}; Object.keys(by).concat(Object.keys(bkBy)).forEach(function(n){ names[n] = 1; });
+  var order = (S.data.classes || []).map(function(c){ return c.name; });
+  var list = Object.keys(names).sort(function(a,b){ var i = order.indexOf(a), j = order.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+  $('dayByCls').innerHTML = list.length ? list.map(function(n){
+    var bk = bkBy[n];
+    return '<div><span>'+esc(n)+'</span><small>報到 '+(by[n] || 0)+' 人'+(bk ? '・預約 '+bk[0]+' 人'+(bk[0] > bk[1] ? '，'+(bk[0]-bk[1])+' 人還沒到' : '') : '')+'</small></div>';
+  }).join('') : '<div><span style="color:var(--muted)">今天還沒有課堂資料</span></div>';
+}
+function renderToday(){
+  var L = S.data.todayList;
+  renderSummary();
+  $('countN').textContent = L.length; $('todayN').textContent = L.length + ' 筆';
+  $('todayLog').innerHTML = L.length ? L.map(function(x){
+    return '<div><time>'+esc(x.ts)+'</time><span>'+esc(x.name)+'<em>'+esc(x.course)+(x.cardNo?'':' · 未扣堂')+'</em></span>' +
+           '<button class="link" data-no="'+esc(x.no)+'">撤銷</button></div>'; }).join('') : '<div style="display:block;color:var(--muted)">今天還沒有人報到</div>';
+}
+$('todayLog').onclick = function(e){
+  var b = e.target.closest('[data-no]'); if (!b) return;
+  var no = b.getAttribute('data-no'), x = S.data.todayList.filter(function(r){return r.no===no;})[0];
+  sheet('<h3>撤銷 '+esc(x.name)+' 的報到？</h3><p>'+esc(x.course)+'　'+esc(x.ts)+(x.cardNo?'，扣掉的那堂會加回去':'')+'</p>' +
+        '<button class="btn warn" data-act="yes">撤銷</button><button class="btn ghost" data-act="close">取消</button>',
+    { yes: function(){ closeSheet(); call('apiUndo', S.pin, no).then(function(){ toast('已撤銷'); load(); }).catch(err); } });
+};
+
+/* ================= 新增課卡／會員 ================= */
+function renderPlans(){
+  $('plans').innerHTML = S.data.plans.map(function(p,i){ return '<button class="chip" data-i="'+i+'" aria-pressed="false">'+esc(p.name)+'</button>'; }).join('');
+  if (!$('cStart').value) $('cStart').value = iso(new Date());
+}
+$('plans').onclick = function(e){
+  var b = e.target.closest('.chip'); if (!b) return;
+  [].forEach.call($('plans').children, function(x){ x.setAttribute('aria-pressed', x===b); });
+  var p = S.data.plans[+b.getAttribute('data-i')];
+  $('cLessons').value = p.lessons; $('cLessons').dataset.type = p.name;
+  var s = $('cStart').value ? new Date($('cStart').value) : new Date(); s.setDate(s.getDate() + p.days); $('cExp').value = iso(s);
+};
+$('cStart').onchange = function(){ var on = $('plans').querySelector('[aria-pressed="true"]'); if (on) on.click(); };
+$('cardWho').oninput = function(){
+  var q = this.value.trim();
+  $('cardWhoList').innerHTML = q ? S.data.members.filter(function(m){ return match(m,q); }).slice(0,6).map(function(m){
+    return '<button class="chip" style="text-align:left" data-id="'+esc(m.id)+'">'+esc(m.name)+'　#'+esc(m.id)+'</button>'; }).join('') : '';
+};
+$('cardWhoList').onclick = function(e){ var b = e.target.closest('[data-id]'); if (b) pickCardFor(byId(b.getAttribute('data-id'))); };
+$('cardRepick').onclick = function(){ S.cardFor=null; $('cardPicked').hidden=true; $('cardWho').hidden=false; $('cardWho').value=''; $('cardWho').focus(); };
+function pickCardFor(m){ S.cardFor = m; $('cardPickedName').textContent = m.name+'　#'+m.id; $('cardPicked').hidden=false; $('cardWho').hidden=true; $('cardWhoList').innerHTML=''; }
+function openCardFor(m){ tab('add'); pickCardFor(m); window.scrollTo(0,0); }
+$('cardSave').onclick = function(){
+  var m = S.cardFor, n = $('cLessons').value, type = $('cLessons').dataset.type || (n ? n+'堂' : '');
+  if (!m) return toast('請先選會員', '', true);
+  if (!n || !$('cExp').value) return toast('請選方案或填堂數與到期日', '', true);
+  this.disabled = true; var self = this;
+  call('apiAddCard', S.pin, m.id, type, n, $('cStart').value, $('cExp').value, $('cPrice').value).then(function(r){
+    $('cPrice').value=''; $('cardRepick').click();
+    return call('apiInit', S.pin).then(function(d){
+      S.data = d; renderResults(); renderToday(); tab('in'); window.scrollTo(0,0);
+      var nm = byId(m.id);
+      if (S.course && nm && nm.today.indexOf(S.course) < 0) {
+        sheet('<h3>已新增 '+esc(m.name)+' 的 '+esc(type)+'</h3><p>要順便幫他報到「'+esc(S.course)+'」嗎？會從這張新卡扣一堂。</p>' +
+              '<button class="btn" data-act="go">報到</button><button class="btn ghost" data-act="close">不用</button>',
+              { go: function(){ var b = S.pendingBid; S.pendingBid = ''; doCheckIn(nm, false, null, b); } });
+      } else toast('✓ 已新增 '+esc(m.name)+' 的 '+esc(type), '課卡編號 '+r.no);
+    });
+  }).catch(err).then(function(){ self.disabled = false; });
+};
+function goNewMember(name, phone, bid){
+  $('mName').value = typeof name === 'string' ? name : $('q').value.trim();
+  $('mPhone').value = phone || ''; S.newBid = bid || '';
+  tab('add'); $('mName').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('memSave').onclick = function(){
+  var name = $('mName').value.trim(), phone = $('mPhone').value.replace(/\D/g,'');
+  if (!name) return toast('請填學生姓名', '', true);
+  if (phone.length < 10) return toast('請填完整手機號碼', '綁定 LINE 會用到末四碼', true);
+  this.disabled = true; var self = this;
+  call('apiAddMember', S.pin, name, $('mParent').value.trim(), phone, $('mEmail').value.trim()).then(function(r){
+    ['mName','mParent','mPhone','mEmail'].forEach(function(id){ $(id).value=''; });
+    var bid = S.newBid; S.newBid = '';
+    return call('apiInit', S.pin).then(function(d){
+      S.data = d; $('q').value = ''; renderResults();
+      var nm = byId(r.id);
+      sheet('<h3>已新增 '+esc(name)+'（#'+esc(r.id)+'）</h3><p>已經寫進會員總表。接下來要？</p>' +
+        '<button class="btn" data-act="sell">賣課卡</button>' +
+        (S.course ? '<button class="btn ghost" data-act="trial">試上「'+esc(S.course)+'」，直接報到（不扣堂）</button>' : '') +
+        '<button class="btn ghost" data-act="close">先這樣</button>',
+        { sell: function(){ closeSheet(); S.pendingBid = bid; pickCardFor(nm); window.scrollTo(0,0); },
+          trial: function(){ tab('in'); doCheckIn(nm, true, null, bid); } });
+    });
+  }).catch(err).then(function(){ self.disabled = false; });
+};
+
+/* ================= 共用 ================= */
+function byId(id){ return S.data.members.filter(function(m){ return m.id === id; })[0]; }
+function tab(t){
+  S.tab = t;
+  ['in','today','add'].forEach(function(k){ $('tab-'+k).hidden = k !== t; });
+  [].forEach.call(document.querySelectorAll('nav button'), function(b){ b.toggleAttribute('aria-current', b.getAttribute('data-tab')===t); if(b.getAttribute('data-tab')===t) b.setAttribute('aria-current','page'); });
+  document.querySelector('header .classbar').hidden = t !== 'in'; $('classrow').hidden = t !== 'in';
+}
+document.querySelector('nav').onclick = function(e){ var b = e.target.closest('[data-tab]'); if (b) tab(b.getAttribute('data-tab')); };
+var acts = {};
+function sheet(html, a){ acts = a || {}; $('toast').className='toast'; $('sheet').innerHTML = html; $('scrim').classList.add('on'); }
+function closeSheet(){ $('scrim').classList.remove('on'); }
+$('scrim').onclick = function(e){
+  if (e.target === this) return closeSheet();
+  var b = e.target.closest('[data-act]'); if (!b) return;
+  var k = b.getAttribute('data-act'); if (k === 'close') return closeSheet(); if (acts[k]) acts[k]();
+};
+var tt;
+function toast(main, sub, warn){
+  var t = $('toast'); t.className = 'toast on' + (warn ? ' warn' : '');
+  t.innerHTML = '<div>'+main+'</div>' + (sub ? '<div class="t2">'+sub+'</div>' : '');
+  clearTimeout(tt); tt = setTimeout(function(){ t.className = 'toast'; }, warn ? 4200 : 2600);
+}
+function err(e){ toast('沒有成功', esc(e && e.message ? e.message.replace(/^Error:\s*/,'') : '請檢查網路後再試一次'), true); }
+function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function hhmm(){ var d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+
+boot();
+</script>
+</body>
+</html>

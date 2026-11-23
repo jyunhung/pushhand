@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PUSHHAND Studio 課程預約</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0c0a0e; --panel:rgba(22,19,24,.86); --tile:rgba(40,36,42,.72); --line:rgba(255,255,255,.10);
+    --ink:#f4f1ee; --sub:#a59ea3; --pink:#ff4d7d; --teal:#2ee6c5; --cream:#fff6e8;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; }
+  body {
+    font-family:"Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    color:var(--ink); line-height:1.5; background:var(--bg);
+    background-image:
+      radial-gradient(ellipse 55% 40% at 12% 8%, rgba(214,40,120,.38), transparent 70%),
+      radial-gradient(ellipse 45% 45% at 92% 18%, rgba(120,40,200,.30), transparent 70%),
+      radial-gradient(ellipse 60% 30% at 70% 100%, rgba(255,120,60,.16), transparent 70%),
+      linear-gradient(180deg, rgba(0,0,0,0) 62%, rgba(70,34,24,.55) 100%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 120px);
+    background-attachment:fixed;
+  }
+  .page { max-width:1080px; margin:0 auto; padding:36px 20px 56px; display:grid;
+          grid-template-columns:1fr minmax(0,520px); gap:44px; align-items:start; }
+
+  /* 左側主視覺 */
+  .hero { position:sticky; top:36px; }
+  .kicker { font-family:Anton, sans-serif; letter-spacing:.22em; font-size:13px; color:var(--teal); }
+  .hero h1 { font-weight:900; font-size:clamp(34px, 5vw, 56px); line-height:1.12; margin:10px 0 18px; letter-spacing:.02em; }
+  .hero h1 span { color:var(--pink); }
+  .hero p { color:#d6cfd2; font-size:15px; max-width:420px; margin:0 0 22px; }
+  .tag { display:inline-block; font-family:Anton, sans-serif; letter-spacing:.12em; font-size:12px; padding:4px 10px;
+         background:var(--cream); color:#111; transform:rotate(-2deg); margin-bottom:16px; }
+  .line-btn { display:inline-block; padding:10px 16px; border:1.5px solid var(--ink); color:var(--ink);
+              text-decoration:none; font-weight:700; font-size:14px; letter-spacing:.04em; }
+  .line-btn:hover { background:var(--ink); color:#111; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line); margin-top:26px; max-width:440px; }
+  .stats div { padding:12px 14px; border-right:1px solid var(--line); background:rgba(0,0,0,.25); }
+  .stats div:last-child { border-right:0; }
+  .stats b { display:block; font-family:Anton, sans-serif; font-size:28px; font-weight:400; line-height:1.1; }
+  .stats small { color:var(--sub); font-size:12px; }
+
+  /* 右側預約卡 */
+  .panel { background:var(--panel); border:1px solid var(--line); padding:22px 20px 24px;
+           backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  .panel-head { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:18px; }
+  .label { font-family:Anton, sans-serif; letter-spacing:.2em; font-size:12px; color:var(--pink); }
+  .panel-head h2 { margin:2px 0 0; font-size:22px; font-weight:900; }
+  .req { color:var(--sub); font-size:12px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .field label { display:block; font-size:13px; font-weight:700; margin-bottom:6px; }
+  .field input { width:100%; font:inherit; font-size:16px; color:var(--ink); background:rgba(255,255,255,.05);
+                 border:1px solid var(--line); padding:11px 12px; border-radius:0; outline:none; }
+  .field input:focus { border-color:var(--teal); }
+  .field input::placeholder { color:#7d777b; }
+  .hint { font-size:12px; color:var(--sub); margin:8px 0 0; }
+  .sec { display:flex; justify-content:space-between; align-items:baseline; margin:22px 0 10px; }
+  .sec h3 { margin:0; font-size:14px; font-weight:900; }
+  .sec small { color:var(--sub); font-size:12px; }
+  .day { border:1px solid var(--line); background:rgba(0,0,0,.18); padding:10px; margin-bottom:10px; }
+  .day-head { display:flex; justify-content:space-between; font-size:13px; font-weight:900; margin:0 2px 8px; }
+  .day-head small { color:var(--sub); font-weight:500; font-size:12px; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .cls { text-align:left; font:inherit; color:var(--ink); background:var(--tile); border:1px solid var(--line);
+         border-left:3px solid var(--c); padding:10px 12px; cursor:pointer; transition:background .15s, transform .15s; }
+  .cls:hover { transform:translateY(-1px); background:rgba(60,54,62,.8); }
+  .cls .t { display:block; font-family:Anton, sans-serif; letter-spacing:.06em; font-size:13px; color:var(--c); }
+  .cls .n { display:block; font-weight:900; font-size:15px; margin:1px 0; }
+  .cls .who { display:block; font-size:12px; color:var(--sub); }
+  .cls.on { background:color-mix(in srgb, var(--c) 26%, transparent); border-color:var(--c); }
+  .dates { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .date { font:inherit; color:var(--ink); background:var(--tile); border:1px solid var(--line); padding:10px; cursor:pointer;
+          text-align:center; font-weight:700; font-size:14px; }
+  .date small { display:block; font-weight:500; font-size:12px; color:var(--sub); margin-top:2px; }
+  .date small.ok { color:var(--teal); }
+  .date.on { border-color:var(--pink); background:rgba(255,77,125,.16); }
+  .empty { color:var(--sub); font-size:13px; padding:4px 2px; }
+  .progress { margin-top:14px; border:1px solid rgba(46,230,197,.35);
+              background:linear-gradient(135deg, rgba(46,230,197,.10), rgba(0,0,0,.2)); padding:12px 14px; }
+  .progress-top { display:flex; justify-content:space-between; align-items:center; }
+  .progress .label { color:var(--teal); font-size:11px; }
+  .progress strong { display:block; font-size:14px; }
+  .count { font-family:Anton, sans-serif; font-size:24px; border:1px solid var(--line); padding:2px 12px; background:rgba(0,0,0,.3); }
+  .bar { height:4px; background:rgba(255,255,255,.08); margin:12px 0 8px; }
+  .bar i { display:block; height:100%; width:0; background:var(--teal); transition:width .3s; }
+  .progress p { margin:0; font-size:12px; color:#cfc8cb; }
+  .submit { margin-top:18px; width:100%; font:inherit; font-weight:900; font-size:17px; letter-spacing:.08em; color:#111;
+            background:var(--cream); border:0; padding:14px; cursor:pointer; box-shadow:5px 5px 0 var(--pink); transition:transform .1s, box-shadow .1s; }
+  .submit:hover:not(:disabled) { transform:translate(-1px,-1px); box-shadow:6px 6px 0 var(--pink); }
+  .submit:active:not(:disabled) { transform:translate(3px,3px); box-shadow:2px 2px 0 var(--pink); }
+  .submit:disabled { opacity:.35; cursor:default; box-shadow:5px 5px 0 rgba(255,77,125,.4); }
+  .err { color:#ff8a8a; font-size:13px; min-height:1em; margin:12px 0 0; }
+  .done { text-align:center; padding:26px 6px 10px; }
+  .done .big { font-family:Anton, sans-serif; font-size:44px; letter-spacing:.04em; line-height:1; color:var(--pink); transform:rotate(-2deg); }
+  .done h2 { font-size:22px; font-weight:900; margin:14px 0 6px; }
+  .done p { color:#d6cfd2; white-space:pre-line; margin:0 0 20px; }
+  .ghost { font:inherit; font-weight:700; color:var(--ink); background:none; border:1.5px solid var(--ink); padding:11px 18px; cursor:pointer; }
+  .hidden { display:none !important; }
+
+  @media (max-width: 860px) {
+    .page { grid-template-columns:1fr; gap:22px; padding:24px 14px 40px; }
+    .hero { position:static; }
+    .hero p, .stats { display:none; }
+    .hero h1 { margin-bottom:12px; }
+  }
+  @media (max-width: 380px) { .tiles, .dates, .row2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="hero">
+    <div class="kicker" id="kicker">PUSHHAND STUDIO</div>
+    <h1>預約你的<br>下一堂<span>舞蹈課</span></h1>
+    <div class="tag" id="ruleTag">上課前一晚 21:00 截止</div>
+    <p id="intro">選好想上的課和日期就完成預約。每堂滿 3 人開班，開班後會通知老師來上課。</p>
+    <a id="lineLink" class="line-btn hidden" target="_blank" rel="noopener">加入 LINE 社群</a>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="panel">
+    <div id="formView">
+      <div class="panel-head">
+        <div><div class="label">BOOKING</div><h2>快速預約</h2></div>
+        <div class="req">必填：姓名、電話、課程、日期</div>
+      </div>
+
+      <div class="row2">
+        <div class="field"><label for="name">姓名</label><input id="name" type="text" autocomplete="name" placeholder="上課學員的名字"></div>
+        <div class="field"><label for="phone">電話</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912345678"></div>
+      </div>
+      <p class="hint">會員請填報名時留的電話。</p>
+
+      <div class="sec"><h3>選擇課程</h3><small id="thresholdNote"></small></div>
+      <div id="classList"><div class="empty">課表載入中…</div></div>
+
+      <div class="sec"><h3>選擇日期</h3><small id="cutoffNote"></small></div>
+      <div id="dateList" class="empty">請先選課程</div>
+
+      <div class="progress">
+        <div class="progress-top">
+          <div><div class="label">開課進度</div><strong id="progTitle">選擇日期後顯示</strong></div>
+          <div class="count" id="progCount">0/3</div>
+        </div>
+        <div class="bar"><i id="progBar"></i></div>
+        <p id="progNote">每堂課滿 3 人就開班。</p>
+      </div>
+
+      <button id="submitBtn" class="submit" disabled>送出預約</button>
+      <p class="err" id="err"></p>
+    </div>
+
+    <div id="doneView" class="done hidden">
+      <div class="big">SEE YOU<br>ON THE FLOOR</div>
+      <h2>預約完成</h2>
+      <p id="doneText"></p>
+      <button class="ghost" id="againBtn">再預約一堂</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  // 後端：Google Apps Script（資料存在 PUSHHAND_會員系統_v2 試算表）
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwVpr0YgtUJwfkT8_X5_IubvjKjAmSB4xH7uTwZTpLWYaF1PZ5iwfBMOHDJsCxcmuyQXw/exec';
+  function api(fn, args) {
+    return fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, args: args || [] })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || '連線失敗');
+      return j.result;
+    });
+  }
+
+  var COLORS = ['#5b8cff', '#b06cff', '#ff5d7a', '#ffc53d', '#2ee6c5', '#ff8a3d', '#4fd1ff', '#9bea5a'];
+  var data = null, pickedClass = null, pickedDate = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function load() {
+    api('bk_getPageData')
+      .then(render)
+      .catch(function () { $('classList').innerHTML = ''; $('classList').appendChild(el('div', 'empty', '課表載入失敗，請重新整理頁面。')); });
+  }
+
+  function render(d) {
+    data = d;
+    var th = d.threshold, cut = d.cutoffHour + ':00';
+    $('kicker').textContent = (d.studio || 'PUSHHAND STUDIO').replace('舞蹈教室', 'STUDIO').toUpperCase();
+    $('ruleTag').textContent = '上課前一晚 ' + cut + ' 截止';
+    $('intro').textContent = '選好想上的課和日期就完成預約。每堂滿 ' + th + ' 人開班，開班後會通知老師來上課。';
+    $('thresholdNote').textContent = th + ' 人成班';
+    $('cutoffNote').textContent = '前一晚 ' + cut + ' 截止';
+    $('progNote').textContent = '每堂課滿 ' + th + ' 人就開班。';
+    $('progCount').textContent = '0/' + th;
+    if (d.lineUrl) { $('lineLink').href = d.lineUrl; $('lineLink').classList.remove('hidden'); }
+
+    var days = [];
+    d.classes.forEach(function (c) { if (days.indexOf(c.weekday) === -1) days.push(c.weekday); });
+    var stats = $('stats'); stats.innerHTML = '';
+    [[d.classes.length, '固定課程'], [days.length, '開課日'], [th + '人', '成班門檻']].forEach(function (s) {
+      var box = el('div'); box.appendChild(el('b', null, s[0])); box.appendChild(el('small', null, s[1])); stats.appendChild(box);
+    });
+
+    var list = $('classList'); list.innerHTML = '';
+    if (!d.classes.length) { list.appendChild(el('div', 'empty', '目前沒有開放預約的課程')); return; }
+    days.forEach(function (wd) {
+      var group = d.classes.filter(function (c) { return c.weekday === wd; });
+      var box = el('div', 'day');
+      var head = el('div', 'day-head', '星期' + wd);
+      head.appendChild(el('small', null, group.length + ' 堂課'));
+      box.appendChild(head);
+      var tiles = el('div', 'tiles');
+      group.forEach(function (c) {
+        var color = COLORS[d.classes.indexOf(c) % COLORS.length];
+        var b = el('button', 'cls'); b.type = 'button'; b.style.setProperty('--c', color);
+        b.appendChild(el('span', 't', c.time));
+        b.appendChild(el('span', 'n', c.name));
+        b.appendChild(el('span', 'who', c.teacher));
+        b.onclick = function () { pickClass(c, b); };
+        tiles.appendChild(b);
+      });
+      box.appendChild(tiles);
+      list.appendChild(box);
+    });
+  }
+
+  function setProgress(count) {
+    var th = data.threshold;
+    $('progCount').textContent = count + '/' + th;
+    $('progBar').style.width = Math.min(100, count / th * 100) + '%';
+    if (count >= th) $('progTitle').textContent = '已開班！' + count + ' 人預約';
+    else $('progTitle').textContent = '還差 ' + (th - count) + ' 人開班';
+  }
+
+  function resetProgress() {
+    $('progTitle').textContent = '選擇日期後顯示';
+    $('progCount').textContent = '0/' + data.threshold;
+    $('progBar').style.width = '0';
+  }
+
+  function pickClass(c, btn) {
+    pickedClass = c; pickedDate = null; resetProgress();
+    Array.prototype.forEach.call(document.querySelectorAll('.cls'), function (x) { x.classList.remove('on'); });
+    btn.classList.add('on');
+    var box = $('dateList'); box.innerHTML = '';
+    if (!c.dates.length) { box.className = 'empty'; box.textContent = '這堂課近期沒有可預約的日期'; check(); return; }
+    box.className = 'dates';
+    c.dates.forEach(function (d) {
+      var b = el('button', 'date'); b.type = 'button';
+      b.appendChild(document.createTextNode(d.label));
+      var full = d.count >= data.threshold;
+      b.appendChild(el('small', full ? 'ok' : '', full ? '已開班・' + d.count + ' 人' : '已預約 ' + d.count + '／' + data.threshold));
+      b.onclick = function () {
+        pickedDate = d.date;
+        Array.prototype.forEach.call(box.children, function (x) { x.classList.remove('on'); });
+        b.classList.add('on'); setProgress(d.count); check();
+      };
+      box.appendChild(b);
+    });
+    check();
+  }
+
+  function check() {
+    $('submitBtn').disabled = !($('name').value.trim() && $('phone').value.trim() && pickedClass && pickedDate);
+  }
+  $('name').oninput = check;
+  $('phone').oninput = check;
+
+  $('submitBtn').onclick = function () {
+    var btn = $('submitBtn');
+    btn.disabled = true; btn.textContent = '送出中…'; $('err').textContent = '';
+    api('bk_submit', [{ name: $('name').value, phone: $('phone').value, classId: pickedClass.id, date: pickedDate }])
+      .then(function (r) {
+        btn.textContent = '送出預約';
+        if (!r.ok) { $('err').textContent = r.msg; check(); return; }
+        var left = r.threshold - r.count;
+        $('doneText').textContent = r.summary + '\n目前 ' + r.count + ' 人預約，' +
+          (left > 0 ? '再 ' + left + ' 人就開班。' : '已達開班人數！');
+        $('formView').classList.add('hidden');
+        $('doneView').classList.remove('hidden');
+        window.scrollTo(0, 0);
+      })
+      .catch(function () {
+        btn.textContent = '送出預約'; check();
+        $('err').textContent = '送出失敗，請稍後再試，或直接聯絡教室。';
+      });
+  };
+
+  $('againBtn').onclick = function () {
+    pickedClass = null; pickedDate = null;
+    $('doneView').classList.add('hidden');
+    $('formView').classList.remove('hidden');
+    $('dateList').className = 'empty'; $('dateList').textContent = '請先選課程';
+    resetProgress(); check();
+    load();
+  };
+
+  load();
+</script>
+</body>
+</html>
